@@ -2,6 +2,7 @@ namespace BookingApi.Controllers;
 
 using BookingApi.Data;
 using BookingApi.Models;
+using BookingApi.DTOs;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,14 +19,26 @@ public class RoomsController : ControllerBase
 
     // GET: api/Rooms
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Room>>> GetRooms()
+    public async Task<ActionResult<IEnumerable<RoomDto>>> GetRooms()
     {
-        return await _context.Rooms.ToListAsync();
+        var rooms = await _context.Rooms
+            .Select(r => new RoomDto
+            {
+                Id = r.Id,
+                Name = r.Name,
+                Description = r.Description,
+                Capacity = r.Capacity,
+                PricePerNight = r.PricePerNight,
+                IsAvailable = r.IsAvailable
+            })
+            .ToListAsync();
+
+        return Ok(rooms);
     }
 
     // GET: api/Rooms/5
     [HttpGet("{id}")]
-    public async Task<ActionResult<Room>> GetRoom(int id)
+    public async Task<ActionResult<RoomDto>> GetRoom(int id)
     {
         var room = await _context.Rooms.FindAsync(id);
 
@@ -34,19 +47,63 @@ public class RoomsController : ControllerBase
             return NotFound();
         }
 
-        return room;
+        var roomDto = new RoomDto
+        {
+            Id = room.Id,
+            Name = room.Name,
+            Description = room.Description,
+            Capacity = room.Capacity,
+            PricePerNight = room.PricePerNight,
+            IsAvailable = room.IsAvailable
+        };
+
+        return Ok(roomDto);
+    }
+
+    // POST: api/Rooms
+    [HttpPost]
+    public async Task<ActionResult<RoomDto>> PostRoom(RoomCreateDto createDto)
+    {
+        var room = new Room
+        {
+            Name = createDto.Name,
+            Description = createDto.Description,
+            Capacity = createDto.Capacity,
+            PricePerNight = createDto.PricePerNight,
+            IsAvailable = createDto.IsAvailable
+        };
+
+        _context.Rooms.Add(room);
+        await _context.SaveChangesAsync();
+
+        var roomDto = new RoomDto
+        {
+            Id = room.Id,
+            Name = room.Name,
+            Description = room.Description,
+            Capacity = room.Capacity,
+            PricePerNight = room.PricePerNight,
+            IsAvailable = room.IsAvailable
+        };
+
+        return CreatedAtAction(nameof(GetRoom), new { id = room.Id }, roomDto);
     }
 
     // PUT: api/Rooms/5
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutRoom(int id, Room room)
+    public async Task<IActionResult> PutRoom(int id, RoomUpdateDto updateDto)
     {
-        if (id != room.Id)
+        var room = await _context.Rooms.FindAsync(id);
+        if (room == null)
         {
-            return BadRequest();
+            return NotFound();
         }
 
-        _context.Entry(room).State = EntityState.Modified;
+        room.Name = updateDto.Name;
+        room.Description = updateDto.Description;
+        room.Capacity = updateDto.Capacity;
+        room.PricePerNight = updateDto.PricePerNight;
+        room.IsAvailable = updateDto.IsAvailable;
 
         try
         {
@@ -65,16 +122,6 @@ public class RoomsController : ControllerBase
         }
 
         return NoContent();
-    }
-
-    // POST: api/Rooms
-    [HttpPost]
-    public async Task<ActionResult<Room>> PostRoom(Room room)
-    {
-        _context.Rooms.Add(room);
-        await _context.SaveChangesAsync();
-
-        return CreatedAtAction(nameof(GetRoom), new { id = room.Id }, room);
     }
 
     // DELETE: api/Rooms/5
