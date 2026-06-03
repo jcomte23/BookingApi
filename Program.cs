@@ -1,12 +1,11 @@
 using Scalar.AspNetCore;
 using BookingApi.Data;
-using BookingApi.Models;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
-
+builder.Services.AddControllers();
 // Configure Entity Framework Core with PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
@@ -43,5 +42,7 @@ app.MapGet("/api/test-db-connection", async (BookingDbContext db) =>
         return Results.Problem(ex.Message);
     }
 });
+
+app.MapControllers();
 
 app.Run();
