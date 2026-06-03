@@ -23,6 +23,12 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Middleware para la Welcome Page
+app.UseWelcomePage(new WelcomePageOptions
+{
+    Path = "/"
+});
+
 // GET: probar la conexion con la base de datos
 app.MapGet("/api/test-db-connection", async (BookingDbContext db) =>
 {

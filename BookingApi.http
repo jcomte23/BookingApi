@@ -1,6 +1,52 @@
 @BookingApi_HostAddress = http://localhost:5054
 
-GET {{BookingApi_HostAddress}}/weatherforecast/
+### Probar conexión a la base de datos
+GET {{BookingApi_HostAddress}}/api/test-db-connection
 Accept: application/json
+
+###
+
+### Obtener todas las habitaciones
+GET {{BookingApi_HostAddress}}/api/rooms
+Accept: application/json
+
+###
+
+### Obtener habitación por ID (Cambia el 1 por el ID real)
+GET {{BookingApi_HostAddress}}/api/rooms/1
+Accept: application/json
+
+###
+
+### Crear una nueva habitación
+POST {{BookingApi_HostAddress}}/api/rooms
+Content-Type: application/json
+
+{
+  "name": "Suite Presidencial",
+  "description": "Habitación de lujo con vista al mar.",
+  "capacity": 2,
+  "pricePerNight": 250.50,
+  "isAvailable": true
+}
+
+###
+
+### Actualizar una habitación (Cambia el 1 en la URL por el ID real a editar)
+PUT {{BookingApi_HostAddress}}/api/rooms/1
+Content-Type: application/json
+
+{
+  "name": "Suite Presidencial VIP",
+  "description": "Habitación de lujo con vista al mar y jacuzzi.",
+  "capacity": 4,
+  "pricePerNight": 350.00,
+  "isAvailable": false
+}
+
+###
+
+### Eliminar una habitación (Cambia el 1 por el ID real a eliminar)
+DELETE {{BookingApi_HostAddress}}/api/rooms/1
 
 ###
